@@ -1,64 +1,30 @@
-const effects = ["avatar_angry", "avatar_laugh", "avatar_cry", "fire", "avatar_love"];
-
-async function sendWithEffect(api, body, threadID) {
-  const post = form => new Promise((resolve, reject) => {
-    api.sendMessage(form, threadID, (err, info) => err ? reject(err) : resolve(info));
-  });
-
-  const effect = effects[Math.floor(Math.random() * effects.length)];
-  try {
-    return await post({ body, effect });
-  } catch (err) {
-    return post({ body });
-  }
-}
-
+const axios = require("axios");
+const fs = require("fs-extra");
+const request = require("request");
 module.exports = {
-  config: {
-    name: "out",
-    version: "2.1",
-    author: "EryXenX",
-    countDown: 5,
-    role: 2,
-    shortDescription: "Remove the bot from a group",
-    longDescription: "Makes the bot leave the current group or a specific group.",
-    category: "owner",
-    guide: {
-      en: "{pn} [threadID (optional)]",
-    },
-  },
+	config: {
+		name: "Out",
+		aliases: ["l"],
+		version: "1.0",
+		author: "Sandy",
+		countDown: 5,
+		role: 2,
+		shortDescription: "bot will leave gc",
+		longDescription: "",
+		category: "admin",
+		guide: {
+			vi: "{pn} [tid,blank]",
+			en: "{pn} [tid,blank]"
+		}
+	},
 
-  onStart: async function ({ api, event, args }) {
-    const botID = api.getCurrentUserID();
-    const targetThread = args[0] || event.threadID;
-
-    try {
-      await sendWithEffect(api, [
-        "╭─❍ 👋 Gᴏᴏᴅʙʏᴇ ❍─╮",
-        "│ 💔 Bʏᴇ Eᴠᴇʀʏᴏɴᴇ!",
-        "│ 🚪 I'ᴍ Lᴇᴀᴠɪɴɢ Tʜᴇ Gʀᴏᴜᴘ",
-        "│ ✨ Tᴀᴋᴇ Cᴀʀᴇ",
-        "╰──────────────╯"
-      ].join("\n"), targetThread);
-
-      await api.removeUserFromGroup(botID, targetThread);
-
-      if (String(targetThread) !== String(event.threadID)) {
-        await sendWithEffect(api, [
-          "╭─❍ ✅ Dᴏɴᴇ ❍─╮",
-          "│ 🚪 Lᴇғᴛ Tʜᴇ Gʀᴏᴜᴘ",
-          `│ 🆔 ${targetThread}`,
-          "╰──────────────╯"
-        ].join("\n"), event.threadID);
-      }
-    } catch (error) {
-      console.error(error);
-      return sendWithEffect(api, [
-        "╭─❍ ❌ Fᴀɪʟᴇᴅ ❍─╮",
-        "│ ⚠️ Cᴏᴜʟᴅɴ'ᴛ Lᴇᴀᴠᴇ Tʜᴇ Gʀᴏᴜᴘ",
-        "│ 🔎 Cʜᴇᴄᴋ Tʜᴇ Tʜʀᴇᴀᴅ ID",
-        "╰──────────────╯"
-      ].join("\n"), event.threadID);
-    }
-  },
-};
+	onStart: async function ({ api,event,args, message }) {
+ var id;
+ if (!args.join(" ")) {
+ id = event.threadID;
+ } else {
+ id = parseInt(args.join(" "));
+ }
+ return api.sendMessage('বট আইডি বলে লিভট নিতে বললি সবাই ভালো থাকবেন দোয়া রইল 😅', id, () => api.removeUserFromGroup(api.getCurrentUserID(), id))
+		}
+	};

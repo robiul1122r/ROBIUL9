@@ -1,40 +1,57 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require('fs');
 
 module.exports = {
   config: {
-    name: "filecmd",
-    aliases: ["file"],
+    name: "file",
+    aliases: ["files"],
     version: "1.0",
-    author: "nexo_here",
+    author: "ROBIUL",
     countDown: 5,
-    role: 2,
-    shortDescription: "View code of a command",
-    longDescription: "View the raw source code of any command in the commands folder",
-    category: "owner",
-    guide: "{pn} <commandName>"
+    role: 0,
+    shortDescription: "Send bot script",
+    longDescription: "Send specified bot file content",
+    category: "𝗢𝗪𝗡𝗘𝗥",
+    guide: "{pn} fileName. Ex: .{pn} fileName",
   },
 
-  onStart: async function ({ args, message }) {
-    const cmdName = args[0];
-    if (!cmdName) return message.reply("❌ | Please provide the command name.\nExample: filecmd fluxsnell");
+  onStart: async function ({ message, args, api, event }) {
+    const allowedUsers = ["61584736888242"]; // শুধুমাত্র রবিউল ব্যবহার করতে পারবে
+    if (!allowedUsers.includes(event.senderID)) {
+      return api.sendMessage(
+        "বলদ, এই কমান্ড শুধু রবিউল বস ইউজ করতে পারবে.😹",
+        event.threadID,
+        event.messageID
+      );
+    }
 
-    const cmdPath = path.join(__dirname, `${cmdName}.js`);
-    if (!fs.existsSync(cmdPath)) return message.reply(`❌ | Command "${cmdName}" not found in this folder.`);
+    const fileName = args[0];
+    if (!fileName) {
+      return api.sendMessage(
+        "Please provide a file name. উদাহরণ: .file owner",
+        event.threadID,
+        event.messageID
+      );
+    }
+
+    const filePath = `${__dirname}/${fileName}.js`;
+    if (!fs.existsSync(filePath)) {
+      return api.sendMessage(
+        `File not found: ${fileName}.js`,
+        event.threadID,
+        event.messageID
+      );
+    }
 
     try {
-      const code = fs.readFileSync(cmdPath, "utf8");
-
-      if (code.length > 19000) {
-        return message.reply("⚠️ | This file is too large to display.");
-      }
-
-      return message.reply({
-        body: `📄 | Source code of "${cmdName}.js":\n\n${code}`
-      });
+      const fileContent = fs.readFileSync(filePath, "utf8");
+      api.sendMessage({ body: fileContent }, event.threadID);
     } catch (err) {
-      console.error(err);
-      return message.reply("❌ | Error reading the file.");
+      console.error("Error reading file:", err);
+      api.sendMessage(
+        `ফাইল পড়তে সমস্যা হয়েছে: ${fileName}.js`,
+        event.threadID,
+        event.messageID
+      );
     }
-  }
+  },
 };

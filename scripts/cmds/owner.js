@@ -1,57 +1,76 @@
-const fs = require("fs-extra");
-const request = require("request");
-const path = require("path");
+/**
+ * GoatBot v2 compatible "owner" command (text only)
+ * Aliases: .owner, .admin, .info
+ */
 
 module.exports = {
   config: {
     name: "owner",
-    version: "1.3.0",
-    author: "Mᴏʜᴀᴍᴍᴀᴅ Aᴋᴀsʜ",
+    version: "1.0",
+    author: "AceGun",
+    countDown: 5,
     role: 0,
-    shortDescription: "Owner information with image",
-    category: "Information",
-    guide: {
-      en: "owner"
-    }
+    shortDescription: "owner info",
+    longDescription: "Shows owner info (text only, no attachment)",
+    category: "info",
+    prefix: ".", // Optional
   },
 
-  onStart: async function ({ api, event }) {
-    const ownerText = 
-`╭─ 👑 Oᴡɴᴇʀ Iɴғᴏ 👑 ─╮
-│ 👤 Nᴀᴍᴇ       : Mᴏʜᴀᴍᴍᴀᴅ Aᴋᴀsʜ
-│ 🧸 Nɪᴄᴋ       : Aᴋᴀsʜ
-│ 🎂 Aɢᴇ        : 18+
-│ 💘 Rᴇʟᴀᴛɪᴏɴ : Sɪɴɢʟᴇ
-│ 🎓 Pʀᴏғᴇssɪᴏɴ : Sᴛᴜᴅᴇɴᴛ
-│ 📚 Eᴅᴜᴄᴀᴛɪᴏɴ : Iɴᴛᴇʀ 2ɴᴅ Yᴇᴀʀ
-│ 🏡 Lᴏᴄᴀᴛɪᴏɴ : 𝐃𝐡𝐚𝐤𝐚 - 𝐆𝐚𝐳𝐢𝐩𝐮𝐫
-├─ 🔗 Cᴏɴᴛᴀᴄᴛ ─╮
-│ 📘 Facebook  : fb.com/akashx404 
-│ 💬 Messenger: m.me/akashx404 
-│ 📞 WhatsApp  : wa.me/01933165880
-╰────────────────╯`;
+  onStart: async function () {},
 
-    const cacheDir = path.join(__dirname, "cache");
-    const imgPath = path.join(cacheDir, "owner.jpg");
+  onChat: async function ({ event, message, usersData, threadsData }) {
+    try {
+      const body = (event.body || "").trim().toLowerCase();
+      const triggers = [".owner", ".admin", ".info"];
 
-    if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir);
+      if (!triggers.includes(body)) return;
 
-    const imgLink = "https://i.imgur.com/1G4ZhU7.jpeg";
+      // User এবং thread info (optional)
+      let user = {};
+      try {
+        user = (await usersData.get(event.senderID)) || {};
+      } catch (e) {
+        user = {};
+      }
 
-    const send = () => {
-      api.sendMessage(
-        {
-          body: ownerText,
-          attachment: fs.createReadStream(imgPath)
-        },
-        event.threadID,
-        () => fs.unlinkSync(imgPath),
-        event.messageID
-      );
-    };
+      let threadName = "";
+      try {
+        const threadData = (await threadsData.get(event.threadID)) || {};
+        threadName = threadData.threadName || "";
+      } catch (e) {
+        threadName = "";
+      }
 
-    request(encodeURI(imgLink))
-      .pipe(fs.createWriteStream(imgPath))
-      .on("close", send);
-  }
+      // Date & Time
+      const now = new Date();
+      const date = now.toLocaleDateString("en-GB");
+      const time = now.toLocaleTimeString("en-US", { timeZone: "Asia/Dhaka", hour12: true });
+
+      // Message content
+      const infoMessage =
+        "╔╝❮\n━━━━━━━━━━━━━━━━━━━━━━\n" +
+        "NAME: 🆁🅾🅱🅸🆄🅻\n" +
+        "RELIGION: ISLAM\n" +
+        "ADDRESS: Ⓡⓐⓙⓢⓗⓐⓗⓘ\n" +
+        "GENDER: MALE\n" +
+        "AGE: 16\n" +
+        "RELATIONSHIP: SINGLE\n" +
+        "WORK: STUDENT\n" +
+        "GMAIL: roniulisoam1023x@gmail.com\n" +
+        "FACEBOOK: https://www.facebook.com/profile.php?id=100093774930731&mibextid=kFxxJD\n" +
+        "MESSENGER: (hidden)\n" +
+        "WHATSAPP: wa.me/+8801887267477\n" +
+        "TELEGRAM: (hidden)\n" +
+        "━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+        `Bot Prefix: ( . )\nBot Name: 🆁🅾🅱🅸🆄🅻\n` +
+        (threadName ? `Thread: ${threadName}\n` : "") +
+        `Date: ${date} || Time: ${time}\n` +
+        "━━━━━━━━━━━━━━━━━━━━━━";
+
+      return message.reply({ body: infoMessage });
+    } catch (err) {
+      console.error("Owner command error:", err);
+      return message.reply({ body: `কোথাও ভুল হয়েছে। Error: ${err.message}` });
+    }
+  },
 };
